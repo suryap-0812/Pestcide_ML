@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌱 Safefarm - Pesticide Safety Predictor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+        }
+
+        .results-section {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #4caf50;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid #4caf50;
+        }
+
+        .safety-score {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .score-low { background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%); }
+        .score-medium { background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%); }
+        .score-high { background: linear-gradient(135deg, #ff5722 0%, #d84315 100%); }
+        .score-critical { background: linear-gradient(135deg, #f44336 0%, #c62828 100%); }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+
+        .risk-low { background: #c8e6c9; color: #2e7d32; }
+        .risk-medium { background: #ffe0b2; color: #ef6c00; }
+        .risk-high { background: #ffcdd2; color: #c62828; }
+        .risk-critical { background: #ffcdd2; color: #b71c1c; }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .insight-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #e9ecef;
+        }
+
+        .insight-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4caf50;
+        }
+
+        .insight-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .recommendations {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .recommendations h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .recommendations ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .recommendations li {
+            padding: 5px 0;
+            color: #856404;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4caf50;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ffcdd2;
+            margin: 20px 0;
+        }
+
+        .model-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background: #e9ecef;
+            border-radius: 8px;
+            padding: 5px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: #4caf50;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .insights-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Safefarm</h1>
+            <p>Pesticide Safety Prediction for Sustainable Agriculture</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Input Section -->
+            <div class="input-section">
+                <h2> Input Parameters</h2>
+                
+                <form id="predictionForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="nitrogen">Nitrogen (mg/kg)</label>
+                            <input type="number" id="nitrogen" name="nitrogen" min="0" max="300" value="120" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phosphorus">Phosphorus (mg/kg)</label>
+                            <input type="number" id="phosphorus" name="phosphorus" min="0" max="200" value="60" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="potassium">Potassium (mg/kg)</label>
+                            <input type="number" id="potassium" name="potassium" min="0" max="300" value="80" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="ph">Soil pH</label>
+                            <input type="number" id="ph" name="ph" min="4" max="10" step="0.1" value="6.8" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="rainfall">Annual Rainfall (mm)</label>
+                            <input type="number" id="rainfall" name="rainfall" min="0" max="5000" value="1200" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="temperature">Temperature (°C)</label>
+                            <input type="number" id="temperature" name="temperature" min="-10" max="50" value="24" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="crop">Crop Type</label>
+                        <select id="crop" name="crop" required>
+                            <option value="Wheat">Wheat</option>
+                            <option value="Rice">Rice</option>
+                            <option value="Cotton">Cotton</option>
+                            <option value="Maize">Maize</option>
+                            <option value="Sugarcane">Sugarcane</option>
+                            <option value="Pulses">Pulses</option>
+                            <option value="Millets">Millets</option>
+                            <option value="Oil seeds">Oil seeds</option>
+                            <option value="Tobacco">Tobacco</option>
+                            <option value="Paddy">Paddy</option>
+                            <option value="Barley">Barley</option>
+                            <option value="Ground Nuts">Ground Nuts</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="soil_color">Soil Color</label>
+                            <select id="soil_color" name="soil_color" required>
+                                <option value="Black">Black</option>
+                                <option value="Red">Red</option>
+                                <option value="Alluvial">Alluvial</option>
+                                <option value="Brown">Brown</option>
+                                <option value="Clayey">Clayey</option>
+                                <option value="Sandy">Sandy</option>
+                                <option value="Loamy">Loamy</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="fertilizer">Fertilizer Type</label>
+                            <select id="fertilizer" name="fertilizer" required>
+                                <option value="NPK">NPK</option>
+                                <option value="Urea">Urea</option>
+                                <option value="DAP">DAP</option>
+                                <option value="MOP">MOP</option>
+                                <option value="SSP">SSP</option>
+                                <option value="Organic">Organic</option>
+                                <option value="Compost">Compost</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Model Selection -->
+                    <div class="model-tabs">
+                        <div class="tab active" onclick="selectModel('basic')">Basic Model</div>
+                        <div class="tab" onclick="selectModel('enhanced')">Enhanced Model</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="predictBtn">
+                         Predict Safety
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="loadExample()">
+                         Load Example
+                    </button>
+                </form>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-section">
+                <h2> Prediction Results</h2>
+                
+                <div id="resultsContainer">
+                    <div class="loading" style="display: none;" id="loadingIndicator">
+                        <div class="spinner"></div>
+                        <p>Analyzing agricultural conditions...</p>
+                    </div>
+
+                    <div id="welcomeMessage">
+                        <p style="text-align: center; color: #666; padding: 40px;">
+                             Enter your agricultural parameters and click "Predict Safety" to get AI-powered pesticide safety recommendations.
+                        </p>
+                    </div>
+
+                    <div id="errorMessage" class="error" style="display: none;"></div>
+                    
+                    <div id="results" style="display: none;">
+                        <div class="result-card">
+                            <div class="safety-score">
+                                <div id="scoreCircle" class="score-circle">
+                                    <span id="scoreValue">--</span>
+                                </div>
+                                <h3>Safety Score</h3>
+                                <span id="riskBadge" class="risk-badge">--</span>
+                            </div>
+                        </div>
+
+                        <!-- Enhanced Model Insights -->
+                        <div id="enhancedInsights" style="display: none;">
+                            <div class="result-card">
+                                <h4>Detailed Analysis</h4>
+                                <div class="insights-grid">
+                                    <div class="insight-item">
+                                        <div class="insight-value" id="soilHealth">--</div>
+                                        <div class="insight-label">Soil Health</div>
+                                    </div>
+                                    <div class="insight-item">
+                                        <div class="insight-value" id="envScore">--</div>
+                                        <div class="insight-label">Environmental Score</div>
+                                    </div>
+                                    <div class="insight-item">
+                                        <div class="insight-value" id="cropSuitability">--</div>
+                                        <div class="insight-label">Crop Suitability</div>
+                                    </div>
+                                    <div class="insight-item">
+                                        <div class="insight-value" id="npkBalance">--</div>
+                                        <div class="insight-label">NPK Balance</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recommendations -->
+                        <div id="recommendationsSection" style="display: none;">
+                            <div class="recommendations">
+                                <h4> Safety Recommendations</h4>
+                                <ul id="recommendationsList"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let selectedModel = 'basic';
+        const API_BASE_URL = 'http://localhost:8000';
+
+        // Model selection
+        function selectModel(model) {
+            selectedModel = model;
+            
+            // Update tab appearance
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // Load example data
+        function loadExample() {
+            const examples = [
+                {
+                    nitrogen: 120, phosphorus: 60, potassium: 80,
+                    ph: 6.8, rainfall: 1200, temperature: 24,
+                    crop: 'Wheat', soil_color: 'Black', fertilizer: 'NPK'
+                },
+                {
+                    nitrogen: 150, phosphorus: 90, potassium: 120,
+                    ph: 8.2, rainfall: 800, temperature: 35,
+                    crop: 'Cotton', soil_color: 'Red', fertilizer: 'Urea'
+                },
+                {
+                    nitrogen: 100, phosphorus: 45, potassium: 70,
+                    ph: 7.0, rainfall: 1500, temperature: 28,
+                    crop: 'Rice', soil_color: 'Alluvial', fertilizer: 'DAP'
+                }
+            ];
+
+            const example = examples[Math.floor(Math.random() * examples.length)];
+            
+            Object.keys(example).forEach(key => {
+                const element = document.getElementById(key);
+                if (element) {
+                    element.value = example[key];
+                }
+            });
+        }
+
+        // Get risk class for styling
+        function getRiskClass(riskLevel) {
+            switch(riskLevel.toLowerCase()) {
+                case 'low': return 'low';
+                case 'medium': return 'medium';
+                case 'high': return 'high';
+                case 'critical': return 'critical';
+                default: return 'medium';
+            }
+        }
+
+        // Format score color
+        function getScoreClass(score) {
+            if (score >= 85) return 'score-low';
+            if (score >= 70) return 'score-medium';
+            if (score >= 50) return 'score-high';
+            return 'score-critical';
+        }
+
+        // Update results display
+        function updateResults(data) {
+            // Safety score
+            document.getElementById('scoreValue').textContent = data.safety_score;
+            document.getElementById('scoreCircle').className = `score-circle ${getScoreClass(data.safety_score)}`;
+            
+            // Risk badge
+            const riskBadge = document.getElementById('riskBadge');
+            riskBadge.textContent = data.risk_level;
+            riskBadge.className = `risk-badge risk-${getRiskClass(data.risk_level)}`;
+
+            // Enhanced insights
+            if (data.insights) {
+                document.getElementById('enhancedInsights').style.display = 'block';
+                document.getElementById('soilHealth').textContent = data.insights.soil_health.toFixed(1);
+                document.getElementById('envScore').textContent = data.insights.environmental_score.toFixed(1);
+                document.getElementById('cropSuitability').textContent = data.insights.crop_suitability.toFixed(1);
+                document.getElementById('npkBalance').textContent = data.insights.npk_balance.toFixed(1);
+            } else {
+                document.getElementById('enhancedInsights').style.display = 'none';
+            }
+
+            // Recommendations
+            if (data.recommendations && data.recommendations.length > 0) {
+                document.getElementById('recommendationsSection').style.display = 'block';
+                const list = document.getElementById('recommendationsList');
+                list.innerHTML = '';
+                data.recommendations.forEach(rec => {
+                    const li = document.createElement('li');
+                    li.textContent = rec;
+                    list.appendChild(li);
+                });
+            } else {
+                document.getElementById('recommendationsSection').style.display = 'none';
+            }
+
+            // Show results
+            document.getElementById('welcomeMessage').style.display = 'none';
+            document.getElementById('results').style.display = 'block';
+        }
+
+        // Show error
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('errorMessage').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+        }
+
+        // Hide error
+        function hideError() {
+            document.getElementById('errorMessage').style.display = 'none';
+        }
+
+        // Make prediction
+        async function makePrediction(formData) {
+            const endpoint = selectedModel === 'basic' ? '/predict/basic' : '/predict/enhanced';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Prediction failed');
+                }
+
+                const result = await response.json();
+                return result;
+            } catch (error) {
+                if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                    throw new Error('Unable to connect to Safefarm API. Please ensure the API server is running on http://localhost:8000');
+                }
+                throw error;
+            }
+        }
+
+        // Form submission
+        document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Hide previous errors
+            hideError();
+            
+            // Show loading
+            document.getElementById('loadingIndicator').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('welcomeMessage').style.display = 'none';
+            
+            // Disable button
+            const predictBtn = document.getElementById('predictBtn');
+            predictBtn.disabled = true;
+            predictBtn.textContent = 'Analyzing...';
+
+            try {
+                // Collect form data
+                const formData = new FormData(e.target);
+                const data = {};
+                
+                // Convert form data to object
+                for (let [key, value] of formData.entries()) {
+                    if (['nitrogen', 'phosphorus', 'potassium', 'ph', 'rainfall', 'temperature'].includes(key)) {
+                        data[key] = parseFloat(value);
+                    } else {
+                        data[key] = value;
+                    }
+                }
+
+                // Make prediction
+                const result = await makePrediction(data);
+                
+                // Update UI
+                updateResults(result);
+                
+            } catch (error) {
+                console.error('Prediction error:', error);
+                showError(error.message);
+            } finally {
+                // Hide loading and re-enable button
+                document.getElementById('loadingIndicator').style.display = 'none';
+                predictBtn.disabled = false;
+                predictBtn.textContent = ' Predict Safety';
+            }
+        });
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log(' Safefarm Web UI loaded successfully!');
+            loadExample(); // Load an example by default
+        });
+    </script>
+</body>
+</html>
